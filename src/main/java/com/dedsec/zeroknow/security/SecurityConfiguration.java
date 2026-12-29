@@ -31,9 +31,9 @@ import com.dedsec.zeroknow.security.jwt.AuthEntryPointJwt;
 
 /**
  * MAIN SECURITY CONFIGURATION - Controls all authentication & authorization
- * 
+ * <p>
  * WORKFLOW: Request → Filters → Authentication → Authorization → Controller
- * 
+ *
  * @EnableWebSecurity: Activates Spring Security
  * @EnableMethodSecurity: Allows @PreAuthorize, @Secured annotations on methods
  */
@@ -49,17 +49,22 @@ public class SecurityConfiguration {
     // Handles unauthorized access (returns 401 error)
     @Autowired
     private AuthEntryPointJwt unauthorizedHandler;
+
     @Autowired
     @Lazy
     private OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
 
-    /** Creates JWT filter that validates tokens on each request */
+    /**
+     * Creates JWT filter that validates tokens on each request
+     */
     @Bean
     public AuthTokenFilter authenticationJwtTokenFilter() {
         return new AuthTokenFilter();
     }
 
-    /** Authenticates users during login (username/password validation) */
+    /**
+     * Authenticates users during login (username/password validation)
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
             throws Exception {
@@ -68,7 +73,7 @@ public class SecurityConfiguration {
 
     /**
      * SECURITY FILTER CHAIN - Defines access rules & filter order
-     * 
+     * <p>
      * FILTER EXECUTION ORDER:
      * 1. CustomLoggingFilter → Logs request
      * 2. AuthTokenFilter → Validates JWT & sets authentication
@@ -83,18 +88,18 @@ public class SecurityConfiguration {
 
         // AUTHORIZATION RULES - Who can access what
         http.authorizeHttpRequests((requests) -> requests
-                .requestMatchers("/public/**", "/api/csrf-token", "/api/auth/public/**", "/error")
-                .permitAll() // Public endpoints - no authentication needed
+                        .requestMatchers("/public/**", "/api/csrf-token", "/api/auth/public/**", "/error")
+                        .permitAll() // Public endpoints - no authentication needed
 
-                .requestMatchers("/api/admin/**")
-                .hasRole("ADMIN") // Admin-only endpoints
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("ADMIN") // Admin-only endpoints
 
-                .requestMatchers("/oauth2/**")
-                .permitAll() // Allow OAuth2 endpoints
+                        .requestMatchers("/oauth2/**")
+                        .permitAll() // Allow OAuth2 endpoints
 
-                .anyRequest()
-                .authenticated()// All other endpoints require login
-        )
+                        .anyRequest()
+                        .authenticated()// All other endpoints require login
+                )
                 .oauth2Login(oauth -> {
                     oauth.successHandler(oAuth2LoginSuccessHandler);
                 });
@@ -120,7 +125,9 @@ public class SecurityConfiguration {
         return http.build();
     }
 
-    /** BCrypt password encoder - Securely hashes passwords */
+    /**
+     * BCrypt password encoder - Securely hashes passwords
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -132,7 +139,7 @@ public class SecurityConfiguration {
      */
     @Bean
     public CommandLineRunner initData(RoleRepository roleRepository, UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+                                      PasswordEncoder passwordEncoder) {
         return args -> {
             // Create roles
             Role userRole = roleRepository.findByRoleName(AppRole.ROLE_USER)
